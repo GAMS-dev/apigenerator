@@ -2,6 +2,9 @@ variables:
     CONTAINER_REG:
         value: registry.gams.com/devel
         description: "URL to the container registry"
+    SWIG_VERSION:
+        value: "4.5.1"
+        description: "SWIG version installed by the test jobs"
 
 apigenerate:
     stage: build
@@ -28,7 +31,8 @@ test-leg:
         - echo "Preaparing environment for python on leg"
         - yum install -y python312 python3.12-pip python3.12-devel
         - ln -s /usr/bin/python3 /usr/bin/python
-        - pip3 install swig==4.4.0
+        - pip3 install swig==$SWIG_VERSION
+        - swig -version | grep -qxF "SWIG Version $SWIG_VERSION" || { swig -version; echo "expected SWIG $SWIG_VERSION"; exit 1; }
         - echo "Building tests for apigenerated files on leg"
         - export GSYS=leg
         - export GCIA=lex
@@ -56,8 +60,9 @@ test-wei:
         - $env:Path = "C:\Miniconda\envs\wrptest-env-3.10;C:\Miniconda\envs\wrptest-env-3.10\Scripts;" + $env:Path
         - python --version
         - which python
-        - python -m pip install --force-reinstall -v "swig==4.4.0"
+        - python -m pip install --force-reinstall -v "swig==$env:SWIG_VERSION"
         - which swig
+        - if (-not ((swig -version) -contains "SWIG Version $env:SWIG_VERSION")) { swig -version; throw "expected SWIG $env:SWIG_VERSION" }
         - cp tests/* tests/wrptest/
         - cp include/gamsglobals.* tests/wrptest/
         - cp include/gclgms.h tests/wrptest/
@@ -97,7 +102,8 @@ test-deg:
         - eval "$($MINICONDA shell.bash hook)"
         - conda create -y -n wrptest-env-3.10 python=3.10
         - conda activate wrptest-env-3.10
-        - conda install -y -c conda-forge swig=4.4.0
+        - conda install -y -c conda-forge swig=$SWIG_VERSION
+        - swig -version | grep -qxF "SWIG Version $SWIG_VERSION" || { swig -version; echo "expected SWIG $SWIG_VERSION"; exit 1; }
         - echo "Building tests for apigenerated files on deg"
         - export GSYS=deg
         - export GCIA=dex
@@ -120,7 +126,8 @@ test-dac:
         - eval "$($MINICONDA shell.bash hook)"
         - conda create -y -n wrptest-env-3.10 python=3.10
         - conda activate wrptest-env-3.10
-        - conda install -y -c conda-forge swig=4.4.0
+        - conda install -y -c conda-forge swig=$SWIG_VERSION
+        - swig -version | grep -qxF "SWIG Version $SWIG_VERSION" || { swig -version; echo "expected SWIG $SWIG_VERSION"; exit 1; }
         - echo "Building tests for apigenerated files on dac"
         - export GSYS=dac
         - export GCIA=dax
