@@ -89,7 +89,7 @@ enum {{ value['group'] }} {
       if (PyUnicode_Check(o)) {
         o = PyUnicode_AsUTF8String(o);
         PyList_SetItem(stringList,  i, o);
-        $1[i] = PyString_AsString(o);
+        $1[i] = PyBytes_AsString(o);
       }
       else {
         PyErr_SetString(PyExc_TypeError,"list must contain strings");
@@ -143,7 +143,7 @@ enum {{ value['group'] }} {
    {%- endif %}
     list = PyList_New(loc_dim);
     for(loc_i=0; loc_i<loc_dim; loc_i++){
-      PyList_SetItem(list, loc_i, PyInt_FromLong($1[loc_i]));
+      PyList_SetItem(list, loc_i, PyLong_FromLong($1[loc_i]));
     }
     $result = SWIG_AppendOutput($result, list);
 }
@@ -162,7 +162,7 @@ enum {{ value['group'] }} {
     gdxSymbolInfo(arg1, arg2, VarName,&loc_dim,&VarTyp);
     list = PyList_New(loc_dim);
     for(loc_i=0; loc_i<loc_dim; loc_i++){
-      PyList_SetItem(list, loc_i, PyInt_FromLong($1[loc_i]));
+      PyList_SetItem(list, loc_i, PyLong_FromLong($1[loc_i]));
     }
     $result = SWIG_AppendOutput($result, list);
 }
@@ -178,7 +178,7 @@ enum {{ value['group'] }} {
     int loc_dim = gdxSymbolDim(arg1, $1);
     list = PyList_New(loc_dim);
     for(loc_i=0; loc_i<loc_dim; loc_i++){
-      PyList_SetItem(list, loc_i, PyInt_FromLong($2[loc_i]));
+      PyList_SetItem(list, loc_i, PyLong_FromLong($2[loc_i]));
     }
     $result = SWIG_AppendOutput($result, list);
 }
@@ -235,7 +235,7 @@ enum {{ value['group'] }} {
    {%- endif %}
     list = PyList_New(loc_dim);
     for(loc_i=0; loc_i<loc_dim; loc_i++){
-      PyList_SetItem(list, loc_i, PyString_FromString($1[loc_i]));
+      PyList_SetItem(list, loc_i, PyUnicode_FromString($1[loc_i]));
     }
     $result = SWIG_AppendOutput($result, list);
 }
@@ -249,7 +249,7 @@ enum {{ value['group'] }} {
     int loc_dim = gdxSymbolDim(arg1, $1);
     list = PyList_New(loc_dim);
     for(loc_i=0; loc_i<loc_dim; loc_i++){
-      PyList_SetItem(list, loc_i, PyString_FromString($2[loc_i]));
+      PyList_SetItem(list, loc_i, PyUnicode_FromString($2[loc_i]));
     }
     $result = SWIG_AppendOutput($result, list);
 }
@@ -461,11 +461,11 @@ $EndIf
   put ');' /
   put$(not sameas(en,'void')) '    if(origRet){' /;
   put '      for(loc_i=0; loc_i<loc_dim; loc_i++){' /
-      '        PyList_SetItem(list, loc_i, PyString_FromString(loc_Indx[loc_i]));' /
+      '        PyList_SetItem(list, loc_i, PyUnicode_FromString(loc_Indx[loc_i]));' /
       '      }' /;
   put$(not sameas(en,'void')) '    }' /;
 *lw PyInt_FromLong needs to be changed for other return values
-  put '    PyList_SetItem(ret, 0, PyInt_FromLong(origRet));' /
+  put '    PyList_SetItem(ret, 0, PyLong_FromLong(origRet));' /
       '    PyList_SetItem(ret, 1, list);' /
       '    return ret;' /
       '  };' /
